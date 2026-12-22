@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- The SDK otherwise defaults both values to the assembly name. -->
+    <Company></Company>
+    <Authors></Authors>
+  </PropertyGroup>
+</Project>

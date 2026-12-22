@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hive="using:Hive"
+             x:Class="Hive.SettingsPanel"
+             x:DataType="hive:HiveLocalization">
+    <Border Classes="workspace-panel" Margin="20,0,33,18" Padding="14">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{Binding Settings}" FontFamily="{StaticResource HiveMonoFont}"
+                           FontSize="24" Foreground="White" Margin="0,0,0,4" />
+                <TextBlock Text="{Binding General}" FontFamily="{StaticResource HiveMonoFont}"
+                           FontSize="16" Foreground="White" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding LanguageLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1" x:Name="LanguageBox" Width="150">
+                        <ComboBoxItem Content="English" />
+                        <ComboBoxItem Content="Русский" />
+                    </ComboBox>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Workspace}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button Grid.Column="1" Theme="{StaticResource HiveAddNoteButton}" MinHeight="30"
+                            Content="{Binding ChooseWorkspace}" Click="OnChooseWorkspace" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding ExportLogs}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button Grid.Column="1" Theme="{StaticResource HiveAddNoteButton}" MinHeight="30"
+                            Content="{Binding ExportLatestLog}" Click="OnExportLog" />
+                </Grid>
+                <Border Height="1" Background="#535353" Margin="0,4" />
+                <TextBlock Text="{Binding SettingsMcp}" FontFamily="{StaticResource HiveMonoFont}"
+                           FontSize="16" Foreground="White" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding RequestTimeout}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <NumericUpDown x:Name="TimeoutBox" Width="105" Minimum="1" Maximum="600"
+                                       Increment="1" FormatString="0" />
+                        <TextBlock Text="{Binding Seconds}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding MaximumResponseSize}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <NumericUpDown x:Name="SizeBox" Width="105" Minimum="1" Maximum="10240"
+                                       Increment="1" FormatString="0" />
+                        <TextBlock Text="{Binding KiB}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="Message" Foreground="#FFD18A" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

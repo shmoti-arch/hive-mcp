@@ -1,0 +1,247 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:notes="using:Hive.Notes"
+        xmlns:hive="using:Hive"
+        x:Class="Hive.MainWindow"
+        x:DataType="notes:NotesViewModel"
+        Title="Hive"
+        Icon="/HIVE-logo.ico"
+        Width="680"
+        Height="600"
+        MinWidth="420"
+        MinHeight="320"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="None"
+        Background="#0E0F13">
+    <Window.Styles>
+        <Style Selector="Border.workspace-panel">
+            <Setter Property="Background" Value="#33535353" />
+            <Setter Property="BorderBrush" Value="#535353" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="inset 0 0 18 0 #2E000000" />
+        </Style>
+        <Style Selector="Button.window-control">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalContentAlignment="Center"
+                                          VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.window-control:pointerover">
+            <Setter Property="Background" Value="#33FFFFFF" />
+        </Style>
+        <Style Selector="Button.window-control:pressed">
+            <Setter Property="Background" Value="#55FFFFFF" />
+        </Style>
+        <Style Selector="Button.window-close:pointerover">
+            <Setter Property="Background" Value="#C43C41" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="59,*">
+        <Border Grid.Row="0"
+                Background="Transparent"
+                PointerPressed="OnHeaderPointerPressed">
+            <Grid Margin="20,0,22,0">
+                <TextBlock Text="HIVE"
+                           FontFamily="{StaticResource HiveWordmarkFont}"
+                           FontSize="45"
+                           Foreground="White"
+                           Margin="0,8,0,0"
+                           VerticalAlignment="Top" />
+
+                <Canvas Width="132"
+                        Height="61"
+                        Margin="0,0,78,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        ClipToBounds="False">
+                    <Button x:Name="HomeButton" Canvas.Left="0"
+                            Canvas.Top="10"
+                            Width="39"
+                            Height="39"
+                            Theme="{StaticResource HiveIconButton}"
+                            AutomationProperties.Name="Home"
+                            ToolTip.Tip="{Binding Strings.Home}"
+                            Click="OnHomeClick">
+                        <Image Source="/Assets/Icons/home.png" Stretch="Uniform" />
+                    </Button>
+                    <Button x:Name="SettingsButton" Canvas.Left="32"
+                            Canvas.Top="7"
+                            Width="54"
+                            Height="54"
+                            Theme="{StaticResource HiveIconButton}"
+                            AutomationProperties.Name="{Binding Strings.Settings}"
+                            ToolTip.Tip="{Binding Strings.Settings}"
+                            Click="OnSettingsClick">
+                        <Image Source="/Assets/Icons/settings.png" Stretch="Uniform" IsHitTestVisible="False" />
+                    </Button>
+                    <Button Canvas.Left="88" Canvas.Top="11" Width="42" Height="34"
+                            Theme="{StaticResource HiveIconButton}"
+                            AutomationProperties.Name="{Binding Strings.ConnectAgent}"
+                            ToolTip.Tip="{Binding Strings.ConnectAgent}"
+                            Click="OnMcpClick">
+                        <TextBlock Text="MCP" Foreground="White" FontSize="12"
+                                   FontFamily="{StaticResource HiveMonoFont}" />
+                    </Button>
+                </Canvas>
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="4"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,13,0,0">
+                    <Button Classes="window-control"
+                            AutomationProperties.Name="{Binding Strings.Minimize}"
+                            ToolTip.Tip="{Binding Strings.Minimize}"
+                            Click="OnMinimizeClick">
+                        <TextBlock Text="−" FontSize="20" Foreground="White" />
+                    </Button>
+                    <Button Classes="window-control window-close"
+                            AutomationProperties.Name="{Binding Strings.Close}"
+                            ToolTip.Tip="{Binding Strings.Close}"
+                            Click="OnCloseClick">
+                        <TextBlock Text="×" FontSize="21" Foreground="White" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="WorkspaceView" Grid.Row="1"
+              Margin="20,0,33,18"
+              ColumnDefinitions="145,12,*">
+            <Border Grid.Column="0" Classes="workspace-panel">
+                <Grid Margin="-1,17,10,0" RowDefinitions="23,22,*">
+                    <Button Grid.Row="0"
+                            Theme="{StaticResource HiveAddNoteButton}"
+                            IsEnabled="{Binding HasWorkspace}"
+                            Click="OnAddNoteClick">
+                        <TextBlock Text="{Binding Strings.AddNewNote}"
+                                   FontFamily="{StaticResource HiveMonoFont}"
+                                   FontSize="11"
+                                   Foreground="White" />
+                    </Button>
+
+                    <ListBox Grid.Row="2"
+                             ItemsSource="{Binding Notes}"
+                             SelectedItem="{Binding SelectedNote, Mode=TwoWay}"
+                             ItemContainerTheme="{StaticResource HiveNoteItem}"
+                             KeyDown="OnNotesKeyDown"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="notes:Note">
+                                <Grid ColumnDefinitions="*,24">
+                                    <TextBlock Text="{Binding DisplayTitle}"
+                                               FontFamily="{StaticResource HiveMonoFont}"
+                                               FontSize="11"
+                                               Foreground="White"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1" Width="24" Height="25"
+                                            Theme="{StaticResource HiveIconButton}"
+                                            AutomationProperties.Name="{Binding ActionsLabel}"
+                                            ToolTip.Tip="{Binding ActionsLabel}"
+                                            Click="OnNoteActionsClick">
+                                        <TextBlock Text="…" FontSize="16" Foreground="White" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2"
+                    Classes="workspace-panel"
+                    Padding="14,21,32,14">
+                <Grid>
+                    <TextBlock Text="{Binding Strings.EmptyWorkspace}"
+                               IsVisible="{Binding ShowEmptyWorkspace}"
+                               FontFamily="{StaticResource HiveMonoFont}"
+                               FontSize="16"
+                               Foreground="White"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Top" />
+
+                    <StackPanel IsVisible="{Binding HasNoWorkspace}"
+                                Spacing="12"
+                                VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Strings.ChooseWorkspacePrompt}"
+                                   FontFamily="{StaticResource HiveMonoFont}"
+                                   FontSize="16"
+                                   Foreground="White"
+                                   TextWrapping="Wrap" />
+                        <Button Theme="{StaticResource HiveAddNoteButton}"
+                                HorizontalAlignment="Left"
+                                Click="OnChooseWorkspaceClick">
+                            <TextBlock Text="{Binding Strings.ChooseWorkspace}"
+                                       FontFamily="{StaticResource HiveMonoFont}"
+                                       FontSize="11"
+                                       Foreground="White" />
+                        </Button>
+                    </StackPanel>
+
+                    <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding HasSelectedNote}">
+                        <TextBox x:Name="TitleBox"
+                                 Text="{Binding SelectedNote.Title, Mode=TwoWay}"
+                                 FontFamily="{StaticResource HiveMonoFont}"
+                                 FontSize="16"
+                                 Foreground="White"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="0"
+                                 MinHeight="0"
+                                 Height="28"
+                                 PlaceholderText="{Binding Strings.UntitledNote}"
+                                 LostFocus="OnTitleLostFocus"
+                                 KeyDown="OnTitleKeyDown"
+                                 AutomationProperties.Name="Note title" />
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding SelectedNote.DateSummary}"
+                                   FontFamily="{StaticResource HiveMonoFont}"
+                                   FontSize="12"
+                                   Foreground="#B8B8B8"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,2" />
+                        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock Text="{Binding SelectedNote.AuthorLabel}" Margin="0,0,12,0"
+                                       FontFamily="{StaticResource HiveMonoFont}" FontSize="12" Foreground="#B8B8B8" />
+                            <TextBlock Text="{Binding SelectedNote.TokenLabel}"
+                                       FontFamily="{StaticResource HiveMonoFont}" FontSize="12" Foreground="#B8B8B8" />
+                        </WrapPanel>
+                        <Border Grid.Row="3"
+                                Margin="0,10,0,0"
+                                BorderBrush="#535353"
+                                BorderThickness="1"
+                                Background="#1C1D20">
+                            <NativeWebView x:Name="EditorView"
+                                           WebMessageReceived="OnEditorMessage" />
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <hive:SettingsPanel x:Name="SettingsView" Grid.Row="1" IsVisible="False" />
+
+        <TextBlock Grid.Row="1"
+                   Margin="20,0,33,18"
+                   VerticalAlignment="Bottom"
+                   IsVisible="{Binding HasStatusMessage}"
+                   Text="{Binding StatusMessage}"
+                   Foreground="#FFD18A"
+                   FontFamily="{StaticResource HiveMonoFont}"
+                   FontSize="12"
+                   TextWrapping="Wrap" />
+    </Grid>
+</Window>
